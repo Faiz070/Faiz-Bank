@@ -1,0 +1,48 @@
+{
+  "info": {
+    "name": "Northstar Banking Simulation API",
+    "description": "Local educational simulation API. Set baseUrl and credentials in the collection variables.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:8080/api/v1" },
+    { "key": "email", "value": "customer@example.test" },
+    { "key": "password", "value": "" },
+    { "key": "accessToken", "value": "" },
+    { "key": "accountNumber", "value": "" },
+    { "key": "transactionReference", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "Authentication",
+      "item": [
+        {
+          "name": "Register customer",
+          "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"fullName\": \"Demo Customer\",\n  \"dateOfBirth\": \"1995-02-10\",\n  \"email\": \"{{email}}\",\n  \"mobile\": \"+919876543210\",\n  \"address\": \"10 Simulation Street\",\n  \"password\": \"{{password}}\",\n  \"confirmPassword\": \"{{password}}\",\n  \"accountType\": \"SAVINGS\"\n}" }, "url": "{{baseUrl}}/auth/register" }
+        },
+        {
+          "name": "Login",
+          "event": [{ "listen": "test", "script": { "exec": ["if (pm.response.code === 200) {", "  pm.collectionVariables.set('accessToken', pm.response.json().accessToken);", "}"] } }],
+          "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"email\": \"{{email}}\",\n  \"password\": \"{{password}}\"\n}" }, "url": "{{baseUrl}}/auth/login" }
+        }
+      ]
+    },
+    {
+      "name": "Customer banking",
+      "item": [
+        { "name": "Accounts", "request": { "method": "GET", "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{accessToken}}", "type": "string" }] }, "url": "{{baseUrl}}/accounts" } },
+        { "name": "Search transactions", "request": { "method": "GET", "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{accessToken}}", "type": "string" }] }, "url": { "raw": "{{baseUrl}}/transactions/search?accountNumber={{accountNumber}}&page=0&size=20", "host": ["{{baseUrl}}"], "path": ["transactions", "search"], "query": [{ "key": "accountNumber", "value": "{{accountNumber}}" }, { "key": "page", "value": "0" }, { "key": "size", "value": "20" }] } } },
+        { "name": "Transaction details", "request": { "method": "GET", "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{accessToken}}", "type": "string" }] }, "url": { "raw": "{{baseUrl}}/transactions/{{transactionReference}}?accountNumber={{accountNumber}}", "host": ["{{baseUrl}}"], "path": ["transactions", "{{transactionReference}}"], "query": [{ "key": "accountNumber", "value": "{{accountNumber}}" }] } } },
+        { "name": "CSV statement", "request": { "method": "GET", "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{accessToken}}", "type": "string" }] }, "url": { "raw": "{{baseUrl}}/statements/csv?accountNumber={{accountNumber}}", "host": ["{{baseUrl}}"], "path": ["statements", "csv"], "query": [{ "key": "accountNumber", "value": "{{accountNumber}}" }] } } },
+        { "name": "Notifications", "request": { "method": "GET", "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{accessToken}}", "type": "string" }] }, "url": "{{baseUrl}}/notifications" } }
+      ]
+    },
+    {
+      "name": "Admin",
+      "item": [
+        { "name": "Dashboard", "request": { "method": "GET", "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{accessToken}}", "type": "string" }] }, "url": "{{baseUrl}}/admin/dashboard" } },
+        { "name": "Reconciliation", "request": { "method": "GET", "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{accessToken}}", "type": "string" }] }, "url": "{{baseUrl}}/admin/reconciliation" } }
+      ]
+    }
+  ]
+}

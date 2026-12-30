@@ -1,0 +1,149 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-sans: "DM Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-display: "Sora", "DM Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+
+:root {
+  color-scheme: light;
+  --bg: #f3f4f2;
+  --surface: #ffffff;
+  --border: #e2e4e0;
+  --ink: #0f1714;
+  --ink-muted: #5a635e;
+  --emerald: #0e6245;
+  --gold: #c8a96a;
+}
+
+html {
+  min-width: 320px;
+  font-family: var(--font-sans);
+  background: var(--bg);
+  color: var(--ink);
+  font-size: 14.5px;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  scroll-behavior: smooth;
+}
+
+html.dark {
+  color-scheme: dark;
+  --bg: #0b0e0d;
+  --surface: #121715;
+  --border: #232b28;
+  --ink: #f4f3ee;
+  --ink-muted: #929e98;
+  --emerald: #22a87b;
+  --gold: #d4b577;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: var(--bg);
+  color: var(--ink);
+}
+
+h1, h2, h3, .font-display {
+  font-family: var(--font-display);
+}
+
+button, input, select, textarea {
+  font: inherit;
+}
+
+button:not(:disabled) {
+  cursor: pointer;
+}
+
+::selection {
+  color: #f4f3ee;
+  background: #0e6245;
+}
+
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Signature Faiz Bank Obsidian Metal card surface */
+.faiz-metal-card {
+  background-color: #0e1613;
+  background-image:
+    radial-gradient(110% 90% at 88% 12%, rgba(200, 169, 106, 0.22) 0%, transparent 52%),
+    radial-gradient(90% 100% at 10% 95%, rgba(14, 98, 69, 0.45) 0%, transparent 58%),
+    repeating-linear-gradient(
+      125deg,
+      rgba(255, 255, 255, 0.018) 0px,
+      rgba(255, 255, 255, 0.018) 1px,
+      transparent 1px,
+      transparent 14px
+    );
+}
+
+/* Architectural pinstripe texture for dark brand panels */
+.faiz-architectural-bg {
+  background-color: #0d1512;
+  background-image:
+    radial-gradient(80% 70% at 85% 0%, rgba(200, 169, 106, 0.14) 0%, transparent 60%),
+    radial-gradient(75% 80% at 10% 100%, rgba(14, 98, 69, 0.32) 0%, transparent 60%),
+    linear-gradient(to right, rgba(255, 255, 255, 0.028) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.028) 1px, transparent 1px);
+  background-size: auto, auto, 48px 48px, 48px 48px;
+}
+
+/* Subtle dot surface on light hero */
+.faiz-light-surface {
+  background-color: #f3f4f2;
+  background-image: radial-gradient(rgba(15, 23, 20, 0.07) 1px, transparent 1px);
+  background-size: 22px 22px;
+}
+
+.dark .faiz-light-surface {
+  background-color: #0b0e0d;
+  background-image: radial-gradient(rgba(200, 169, 106, 0.08) 1px, transparent 1px);
+  background-size: 22px 22px;
+}
+
+/* Skeleton shimmer */
+@keyframes faiz-shimmer {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+
+.skeleton-shimmer {
+  background: linear-gradient(90deg, #e5e7e3 25%, #f0f1ee 50%, #e5e7e3 75%);
+  background-size: 200% 100%;
+  animation: faiz-shimmer 1.5s ease-in-out infinite;
+}
+
+.dark .skeleton-shimmer {
+  background: linear-gradient(90deg, #161c1a 25%, #1f2724 50%, #161c1a 75%);
+  background-size: 200% 100%;
+  animation: faiz-shimmer 1.5s ease-in-out infinite;
+}
+
+*::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+*::-webkit-scrollbar-track {
+  background: transparent;
+}
+*::-webkit-scrollbar-thumb {
+  background: rgba(90, 99, 94, 0.3);
+  border-radius: 9999px;
+}
+*::-webkit-scrollbar-thumb:hover {
+  background: rgba(90, 99, 94, 0.5);
+}
+
+:focus-visible {
+  outline: 2px solid var(--emerald);
+  outline-offset: 2px;
+}

@@ -1,0 +1,88 @@
+services:
+  mysql:
+    image: mysql:8.4
+    command: --log-bin-trust-function-creators=1 --default-time-zone=+00:00
+    environment:
+      MYSQL_DATABASE: ${DB_NAME:-bankdb}
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:?Set DB_ROOT_PASSWORD in .env}
+    ports: [ "127.0.0.1:3307:3306" ]
+    volumes: [ "mysql-data:/var/lib/mysql" ]
+    healthcheck:
+      test: [ "CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -u root -p$$MYSQL_ROOT_PASSWORD" ]
+      interval: 10s
+      retries: 10
+  redis:
+    image: redis:8
+    ports: [ "127.0.0.1:6379:6379" ]
+    healthcheck:
+      test: [ "CMD", "redis-cli", "ping" ]
+      interval: 10s
+  rabbitmq:
+    image: rabbitmq:4-management
+    environment:
+      RABBITMQ_DEFAULT_USER: ${RABBITMQ_USER:?Set RABBITMQ_USER in .env}
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD:?Set RABBITMQ_PASSWORD in .env}
+    volumes: [ "rabbitmq-data:/var/lib/rabbitmq" ]
+    ports: [ "127.0.0.1:5672:5672", "127.0.0.1:15672:15672" ]
+    healthcheck:
+      test: [ "CMD", "rabbitmq-diagnostics", "-q", "check_running" ]
+      interval: 10s
+      retries: 10
+  mailpit:
+    image: axllent/mailpit
+    ports: [ "127.0.0.1:1025:1025", "127.0.0.1:8025:8025" ]
+  backend:
+    image: ${BACKEND_IMAGE:-bank-backend:dev}
+    build: ./backend
+    environment:
+      DB_URL: jdbc:mysql://mysql:3306/${DB_NAME:-bankdb}?connectionTimeZone=UTC&forceConnectionTimeZoneToSession=true
+      DB_USERNAME: root
+      DB_PASSWORD: ${DB_ROOT_PASSWORD:?Set DB_ROOT_PASSWORD in .env}
+      JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET in .env}
+      ADMIN_EMAIL: ${ADMIN_EMAIL:?Set ADMIN_EMAIL in .env}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:?Set ADMIN_PASSWORD in .env}
+      SPRING_DATA_REDIS_HOST: redis
+      SPRING_RABBITMQ_HOST: rabbitmq
+      SPRING_RABBITMQ_USERNAME: ${RABBITMQ_USER:?Set RABBITMQ_USER in .env}
+      SPRING_RABBITMQ_PASSWORD: ${RABBITMQ_PASSWORD:?Set RABBITMQ_PASSWORD in .env}
+      MAIL_HOST: mailpit
+      MAIL_PORT: 1025
+      APP_FRONTEND_URL: http://localhost:8088
+      MANAGEMENT_OTLP_TRACING_ENDPOINT: http://otel-collector:4318/v1/traces
+    depends_on:
+      mysql: { condition: service_healthy }
+      redis: { condition: service_healthy }
+      rabbitmq: { condition: service_healthy }
+    deploy:
+      replicas: 2
+    restart: unless-stopped
+  frontend:
+    image: ${FRONTEND_IMAGE:-bank-frontend:dev}
+    build: ./frontend
+    ports: [ "127.0.0.1:8088:8080" ]
+    depends_on: [ backend ]
+    restart: unless-stopped
+  prometheus:
+    image: prom/prometheus:v3.5.0
+    command: [ "--config.file=/etc/prometheus/prometheus.yml", "--storage.tsdb.retention.time=15d" ]
+    volumes: [ "./ops/prometheus.yml:/etc/prometheus/prometheus.yml:ro", "prometheus-data:/prometheus" ]
+    ports: [ "127.0.0.1:9090:9090" ]
+    depends_on: [ backend ]
+  grafana:
+    image: grafana/grafana:12.1.0
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:?Set GRAFANA_ADMIN_PASSWORD in .env}
+    volumes: [ "grafana-data:/var/lib/grafana", "./ops/grafana-datasources.yml:/etc/grafana/provisioning/datasources/datasources.yml:ro", "./ops/grafana-dashboard-provider.yml:/etc/grafana/provisioning/dashboards/provider.yml:ro", "./ops/dashboards:/var/lib/grafana/dashboards:ro" ]
+    ports: [ "127.0.0.1:3000:3000" ]
+    depends_on: [ prometheus ]
+  otel-collector:
+    image: otel/opentelemetry-collector-contrib:0.136.0
+    command: [ "--config=/etc/otelcol/config.yml" ]
+    volumes: [ "./ops/otel-collector.yml:/etc/otelcol/config.yml:ro" ]
+    ports: [ "127.0.0.1:4317:4317", "127.0.0.1:4318:4318" ]
+    restart: unless-stopped
+volumes:
+  mysql-data:
+  rabbitmq-data:
+  prometheus-data:
+  grafana-data:
