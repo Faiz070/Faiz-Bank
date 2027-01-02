@@ -7,11 +7,14 @@ spring:
       mail.smtp.timeout: 3000
       mail.smtp.writetimeout: 3000
   datasource:
-    url: ${DB_URL:jdbc:mysql://localhost:3307/bankdb?connectionTimeZone=UTC&forceConnectionTimeZoneToSession=true}
-    username: ${DB_USERNAME}
+    url: ${DB_URL:jdbc:mysql://localhost:3307/faiz-bank?connectionTimeZone=UTC&forceConnectionTimeZoneToSession=true}
+    username: ${DB_USERNAME:bank_user}
     password: ${DB_PASSWORD}
+    driver-class-name: com.mysql.cj.jdbc.Driver
     hikari:
       connection-timeout: 5000
+      maximum-pool-size: 10
+      minimum-idle: 2
   jpa:
     open-in-view: false
     hibernate:
@@ -90,8 +93,8 @@ app:
   outbox:
     poll-delay: ${OUTBOX_POLL_DELAY:1000}
   jwt:
-    secret: 103a8418f3683897509e7df2abe5669a84c0d6af
+    secret: ${JWT_SECRET}
     ttl: PT15M
   admin:
-    email: Admin@gmail.com
-    password: Admin@123
+    email: ${ADMIN_EMAIL}
+    password: ${ADMIN_PASSWORD}
